@@ -1,58 +1,66 @@
-# **************************************************************************** #
-#                                                                              #
-#                                                         :::      ::::::::    #
-#    Makefile                                           :+:      :+:    :+:    #
-#                                                     +:+ +:+         +:+      #
-#    By: artperez <artperez@student.42.fr>          +#+  +:+       +#+         #
-#                                                 +#+#+#+#+#+   +#+            #
-#    Created: 2025/02/03 09:42:21 by artperez          #+#    #+#              #
-#    Updated: 2025/02/25 10:40:25 by artperez         ###   ########.fr        #
-#                                                                              #
-# **************************************************************************** #
-
-NAME = push_swap
+NAME_SERV = server
+NAME_CLIENT = client
+NAME_SERV_BONUS = server_bonus
+NAME_CLIENT_BONUS = client_bonus
 
 CC = cc
 CFLAGS = -Wall -Wextra -Werror -g
+
 LIBFT_PATH = libft/libft.a
-FC = src/main.c \
-     src/utils.c \
-	 src/utils2.c \
-	 src/utils3.c \
-	 src/clear.c \
-	 src/push.c \
-	 src/rotate.c \
-	 src/swap.c \
-	 src/check_args.c \
-	 src/reverse_rotate.c \
-	 src/sort.c \
-	 src/sort_back.c \
-	 src/sort_back2.c  \
-	 src/sort2.c \
 
-FO = $(FC:.c=.o)
+FC_SERV = src/server.c \
+			src/utils.c
+FC_CLIENT = src/client.c \
+			src/utils.c
 
-all: $(NAME)
+FC_SERV_BONUS = src/server_bonus.c \
+			src/utils_bonus.c
+FC_CLIENT_BONUS = src/client_bonus.c \
+			src/utils_bonus.c
+
+FO_SERV = $(FC_SERV:.c=.o)
+FO_CLIENT = $(FC_CLIENT:.c=.o)
+FO_SERV_BONUS = $(FC_SERV_BONUS:.c=.o)
+FO_CLIENT_BONUS = $(FC_CLIENT_BONUS:.c=.o)
+
+all: $(NAME_SERV) $(NAME_CLIENT)
+
+bonus: $(NAME_SERV_BONUS) $(NAME_CLIENT_BONUS)
 
 %.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
+	@$(CC) $(CFLAGS) -c $< -o $@
+
+$(NAME_SERV): $(FO_SERV) $(LIBFT_PATH)
+	@echo "Compiling server..."
+	@$(CC) $(CFLAGS) $(FO_SERV) $(LIBFT_PATH) -o $(NAME_SERV)
+
+$(NAME_CLIENT): $(FO_CLIENT) $(LIBFT_PATH)
+	@echo "Compiling client..."
+	@$(CC) $(CFLAGS) $(FO_CLIENT) $(LIBFT_PATH) -o $(NAME_CLIENT)
+
+$(NAME_SERV_BONUS): $(FO_SERV_BONUS) $(LIBFT_PATH)
+	@echo "Compiling server bonus..."
+	@$(CC) $(CFLAGS) $(FO_SERV_BONUS) $(LIBFT_PATH) -o $(NAME_SERV_BONUS)
+
+$(NAME_CLIENT_BONUS): $(FO_CLIENT_BONUS) $(LIBFT_PATH)
+	@echo "Compiling client bonus..."
+	@$(CC) $(CFLAGS) $(FO_CLIENT_BONUS) $(LIBFT_PATH) -o $(NAME_CLIENT_BONUS)
 
 $(LIBFT_PATH):
-	make -sC libft/
-
-
-$(NAME): $(FO) $(LIBFT_PATH)
-	echo "Compiling push_swap"
-	$(CC) $(CFLAGS) $(FO) $(LIBFT_PATH) -o $(NAME)
+	@make -sC libft/
 
 clean:
-	rm -f $(FO)
-	make clean -sC libft/
+	@echo "Cleaning object files"
+	@rm -f $(FO_SERV) $(FO_CLIENT) $(FO_SERV_BONUS) $(FO_CLIENT_BONUS)
+	@make clean -sC libft/
 
 fclean: clean
-	rm -rf $(NAME)
-	make fclean -sC libft/
+	@echo "Removing executables"
+	@rm -rf $(NAME_SERV) $(NAME_CLIENT) $(NAME_SERV_BONUS) $(NAME_CLIENT_BONUS)
+	@make fclean -sC libft/
 
 re: fclean all
 
-.PHONY: all clean fclean re
+re_bonus: fclean bonus
+
+.PHONY: all bonus clean fclean re re_bonus

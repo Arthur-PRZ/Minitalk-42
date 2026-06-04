@@ -46,12 +46,10 @@ void	kill_check(int pid, int signum)
 char	*ft_realloc(char *str1, char c)
 {
 	int		i;
-	int		a;
 	int		len;
 	char	*return_str;
 
 	i = -1;
-	a = 0;
 	if (str1 == NULL)
 	{
 		return_str = malloc(2);
